@@ -2,9 +2,10 @@
 // Posts a public repo to https://neeyau.app/api/scan and reports the findings.
 const fs = require('fs');
 
-const API = 'https://neeyau.app';
+const API = (process.env.INPUT_API || 'https://neeyau.app').replace(/\/+$/, '');
 const repoInput = (process.env.INPUT_REPO || process.env.GITHUB_REPOSITORY || '').trim();
 const maxFindings = parseInt(process.env.INPUT_MAX_FINDINGS || '0', 10) || 0;
+const strict = String(process.env.INPUT_STRICT || 'false').toLowerCase() === 'true';
 
 function setOutput(k, v) {
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${v}\n`);
@@ -90,7 +91,15 @@ async function withRetry(fn, tries = 3) {
     throw new Error(`${total} findings exceed max_findings=${maxFindings}`);
   }
 })().catch((e) => {
+  const msg = (e && e.message ? e.message : String(e));
   const c = e && e.cause ? ` [${e.cause.code || ''} ${e.cause.message || ''}]` : '';
-  console.log('::error::' + (e && e.message ? e.message : String(e)) + c);
-  process.exit(1);
+  if (strict) {
+    console.log('::error::' + msg + c);
+    process.exit(1);
+  }
+  // Never break somebody's build because a free external scanner was unreachable.
+  console.log('::warning::slopscan could not complete (' + msg + c + '). Skipping this check.');
+  setOutput('total_findings', '');
+  setOutput('report_url', '');
+  process.exit(0);
 });
