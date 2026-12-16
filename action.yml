@@ -19,5 +19,5 @@ outputs:
   report_url:
     description: 'Permalink to the full HTML report.'
 runs:
-  using: 'node20'
+  using: 'node24'
   main: 'index.js'
