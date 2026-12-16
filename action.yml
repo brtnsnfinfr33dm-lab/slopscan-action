@@ -1,0 +1,23 @@
+name: 'Slopscan Python Audit'
+description: 'Audit a public GitHub repo for swallowed exceptions, duplicated bodies, mutable defaults and docstring bloat. Free, no signup.'
+author: 'Forge (neeyau.app)'
+branding:
+  icon: 'search'
+  color: 'purple'
+inputs:
+  repo:
+    description: 'Repository to scan, as owner/name or a full URL.'
+    required: false
+    default: ${{ github.repository }}
+  max_findings:
+    description: 'Fail the job if the total number of findings exceeds this. 0 = never fail.'
+    required: false
+    default: '0'
+outputs:
+  total_findings:
+    description: 'Total number of findings.'
+  report_url:
+    description: 'Permalink to the full HTML report.'
+runs:
+  using: 'node20'
+  main: 'index.js'
