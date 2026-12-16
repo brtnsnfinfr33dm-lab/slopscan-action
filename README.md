@@ -53,6 +53,10 @@ five-minute pass that tells you whether a deeper look is worth paying for.
 
 If you want the deeper look, [scoped audits are here](https://neeyau.app/hire.html).
 
+## Status
+
+Self-tested on every push: see `.github/workflows/self-test.yml`.
+
 ## License
 
 MIT
