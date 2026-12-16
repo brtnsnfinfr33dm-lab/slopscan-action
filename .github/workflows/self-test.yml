@@ -12,7 +12,7 @@ jobs:
         id: slopscan
         uses: brtnsnfinfr33dm-lab/slopscan-action@v1
         with:
-          repo: brtnsnfinfr33dm-lab/python-code-debt-census
+          repo: pallets/flask
           max_findings: '0'
       - name: Show outputs
         run: |
