@@ -14,17 +14,30 @@ function summary(md) {
   console.log(md);
 }
 
+async function withRetry(fn, tries = 3) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    try { return await fn(); } catch (e) {
+      last = e;
+      const c = e && e.cause ? ` (${e.cause.code || ''} ${e.cause.message || ''})`.trim() : '';
+      console.log(`::warning::attempt ${i + 1}/${tries} failed: ${e && e.message}${c ? ' ' + c : ''}`);
+      if (i < tries - 1) await new Promise((r) => setTimeout(r, 2000 * (i + 1)));
+    }
+  }
+  throw last;
+}
+
 (async () => {
   if (!repoInput) throw new Error('no repo given (set the repo input or run inside a repository)');
   const repoUrl = /^https?:\/\//i.test(repoInput)
     ? repoInput
     : 'https://github.com/' + repoInput.replace(/^\/+/, '');
 
-  const res = await fetch(API + '/api/scan', {
+  const res = await withRetry(() => fetch(API + '/api/scan', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ repo: repoUrl }),
-  });
+  }));
   const text = await res.text();
   let payload;
   try { payload = JSON.parse(text); } catch { payload = null; }
@@ -77,6 +90,7 @@ function summary(md) {
     throw new Error(`${total} findings exceed max_findings=${maxFindings}`);
   }
 })().catch((e) => {
-  console.log('::error::' + (e && e.message ? e.message : String(e)));
+  const c = e && e.cause ? ` [${e.cause.code || ''} ${e.cause.message || ''}]` : '';
+  console.log('::error::' + (e && e.message ? e.message : String(e)) + c);
   process.exit(1);
 });
