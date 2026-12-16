@@ -25,6 +25,19 @@ jobs:
 `repo` defaults to the repository the workflow runs in. Pass `owner/name` to
 scan something else.
 
+## Inputs
+
+| input | default | meaning |
+|---|---|---|
+| `repo` | the current repository | `owner/name` or a full URL |
+| `max_findings` | `0` | fail the job above this many findings; `0` never fails |
+| `strict` | `false` | fail the job if the scanner is unreachable |
+| `api` | `https://neeyau.app` | scanner endpoint, for self-hosting |
+
+If the scanner is unreachable the action emits a warning and **passes** — a free
+external service should never be able to break your build. Set `strict: true` if
+you would rather it fail loudly.
+
 ## Outputs
 
 | output | meaning |
@@ -52,10 +65,6 @@ dataflow. It is not a code review and it does not replace one. It is the
 five-minute pass that tells you whether a deeper look is worth paying for.
 
 If you want the deeper look, [scoped audits are here](https://neeyau.app/hire.html).
-
-## Status
-
-Self-tested on every push: see `.github/workflows/self-test.yml`.
 
 ## License
 
