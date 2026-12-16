@@ -13,6 +13,14 @@ inputs:
     description: 'Fail the job if the total number of findings exceeds this. 0 = never fail.'
     required: false
     default: '0'
+  strict:
+    description: 'Fail the job if the scanner cannot be reached. Off by default so an outage never breaks your build.'
+    required: false
+    default: 'false'
+  api:
+    description: 'Scanner endpoint. Override only if you self-host.'
+    required: false
+    default: 'https://neeyau.app'
 outputs:
   total_findings:
     description: 'Total number of findings.'
