@@ -1,0 +1,20 @@
+name: self-test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scan a public Python repo
+        id: slopscan
+        uses: brtnsnfinfr33dm-lab/slopscan-action@v1
+        with:
+          repo: brtnsnfinfr33dm-lab/python-code-debt-census
+          max_findings: '0'
+      - name: Show outputs
+        run: |
+          echo "total_findings=${{ steps.slopscan.outputs.total_findings }}"
+          echo "report_url=${{ steps.slopscan.outputs.report_url }}"
